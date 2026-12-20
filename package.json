@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "@stellar/stellar-sdk": "13.1.0"
+  },
+  "description": "SendHome \u2014 a remittance checker for Nigerians sending and receiving dollars, with a real Stellar testnet payment demo. Built for Stellar Hacks: Full Orbit.",
+  "license": "MIT",
+  "name": "sendhome",
+  "private": true,
+  "scripts": {
+    "proof": "node scripts/testnet-payment.mjs",
+    "serve": "npx --yes serve . --listen 4173",
+    "test": "node scripts/test-calc.mjs"
+  },
+  "version": "0.1.0"
+}

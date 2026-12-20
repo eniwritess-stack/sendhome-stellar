@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SendHome — see what actually arrives home</title>
+<meta name="description" content="A remittance checker for Nigerians sending and receiving dollars: compare a traditional transfer against a Stellar path payment, then run a real Stellar testnet payment in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">⌂</span> SendHome</div>
+    <span class="badge badge-testnet">Stellar TESTNET demo — no real money</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Sending $200 home?<br>See what actually arrives.</h1>
+    <p class="lede">
+      The fee is only half the story. The exchange rate quietly takes the rest.
+      SendHome puts both routes side by side — a traditional transfer versus a
+      Stellar path payment — with every number editable, then proves the Stellar
+      leg with a real payment on Stellar testnet.
+    </p>
+    <div class="presets" role="group" aria-label="Example amounts">
+      <button type="button" class="preset" data-amount="50">$50 · family support</button>
+      <button type="button" class="preset is-active" data-amount="200">$200 · rent</button>
+      <button type="button" class="preset" data-amount="1000">$1,000 · school fees</button>
+    </div>
+  </section>
+
+  <section class="grid" aria-label="Remittance comparison">
+    <form class="panel inputs" id="inputs" autocomplete="off">
+      <h2>Your transfer</h2>
+
+      <label class="field">
+        <span>Amount sent (USD)</span>
+        <input id="amountUsd" type="number" min="1" step="any" value="200" inputmode="decimal">
+      </label>
+      <label class="field">
+        <span>Mid-market rate (₦ per $1) <em>assumption — edit it</em></span>
+        <input id="midRate" type="number" min="1" step="any" value="1550" inputmode="decimal">
+      </label>
+
+      <fieldset>
+        <legend>Traditional transfer</legend>
+        <label class="field">
+          <span>Fixed fee (USD)</span>
+          <input id="tradFixedFee" type="number" min="0" step="any" value="4.99" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>Percentage fee (%)</span>
+          <input id="tradFeePct" type="number" min="0" step="any" value="1.5" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>FX spread vs mid-market (%)</span>
+          <input id="tradSpreadPct" type="number" min="0" step="any" value="3" inputmode="decimal">
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Stellar route</legend>
+        <label class="field">
+          <span>Anchor on/off-ramp fee (%)</span>
+          <input id="stellarRampPct" type="number" min="0" step="any" value="0.5" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>Path-payment spread (%)</span>
+          <input id="stellarSpreadPct" type="number" min="0" step="any" value="0.3" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>Network fee (XLM) <em>Stellar base fee</em></span>
+          <input id="stellarNetworkFeeXlm" type="number" min="0" step="any" value="0.00001" inputmode="decimal">
+        </label>
+        <label class="field">
+          <span>XLM price (USD) <em>to value the fee</em></span>
+          <input id="xlmPriceUsd" type="number" min="0" step="any" value="0.12" inputmode="decimal">
+        </label>
+      </fieldset>
+
+      <p class="fineprint">
+        Defaults are labelled assumptions for comparison, not live quotes from any
+        provider. Change any number to match a quote you were given.
+      </p>
+    </form>
+
+    <div class="results">
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+
+      <article class="panel route route-traditional" id="cardTraditional">
+        <header>
+          <h3>Traditional transfer</h3>
+          <span class="arrival">1–3 business days</span>
+        </header>
+        <p class="recipient"><span class="recipient-label">Recipient gets</span>
+          <strong id="tradRecipient">—</strong></p>
+        <div class="bar" aria-hidden="true"><div class="bar-fill" id="tradBar"></div></div>
+        <dl>
+          <div><dt>Fees</dt><dd id="tradFees">—</dd></div>
+          <div><dt>Rate applied</dt><dd id="tradRate">—</dd></div>
+          <div><dt>Total cost vs mid-market</dt><dd id="tradCost">—</dd></div>
+        </dl>
+      </article>
+
+      <article class="panel route route-stellar" id="cardStellar">
+        <header>
+          <h3>Stellar path payment</h3>
+          <span class="arrival">Settles in ~5 seconds</span>
+        </header>
+        <p class="recipient"><span class="recipient-label">Recipient gets</span>
+          <strong id="stellarRecipient">—</strong></p>
+        <div class="bar" aria-hidden="true"><div class="bar-fill" id="stellarBar"></div></div>
+        <dl>
+          <div><dt>Fees (ramp + network)</dt><dd id="stellarFees">—</dd></div>
+          <div><dt>Rate applied</dt><dd id="stellarRate">—</dd></div>
+          <div><dt>Total cost vs mid-market</dt><dd id="stellarCost">—</dd></div>
+        </dl>
+      </article>
+
+      <p class="fineprint">
+        How it works: dollars enter as a stablecoin through an anchor, a Stellar
+        path payment converts at the best available on-chain rate, and a local
+        anchor pays out naira. The network fee for the whole conversion is a
+        fraction of a cent — the costs that remain are the ramp fee and spread,
+        which is exactly why they are shown separately.
+      </p>
+    </div>
+  </section>
+
+  <section class="panel demo" aria-label="Live Stellar testnet payment">
+    <h2>Prove it: run a real payment on Stellar testnet</h2>
+    <p>
+      This button creates two brand-new <strong>testnet</strong> accounts in your
+      browser, funds them from Friendbot (Stellar's testnet faucet), and sends a
+      10 XLM payment with a memo. Keys are generated locally, never leave your
+      browser, and control nothing of value — testnet XLM is play money.
+      You get the transaction hash and a public explorer link to check yourself.
+    </p>
+    <button type="button" id="runDemo" class="cta">Run live testnet payment</button>
+    <ol class="steps" id="demoSteps" aria-live="polite"></ol>
+    <div class="demo-result" id="demoResult" hidden></div>
+  </section>
+
+  <section class="panel about">
+    <h2>Why this exists</h2>
+    <p>
+      Nigeria is one of the world's largest remittance receivers, and the true
+      price of sending money home is usually hidden in the exchange rate rather
+      than the advertised fee. SendHome makes the full cost visible before you
+      send — fee, spread, and what lands in the recipient's hands — and shows
+      that the Stellar leg of the journey settles in seconds for a fraction of
+      a cent in network fees.
+    </p>
+    <p class="fineprint">
+      Built for Stellar Hacks: Full Orbit. Testnet only. Not financial advice,
+      not a money-transfer service, and no real funds are handled anywhere in
+      this demo.
+    </p>
+  </section>
+</main>
+
+<footer class="wrap site-footer">
+  <span>SendHome · MIT licensed · Stellar testnet only</span>
+  <a href="https://stellar.expert/explorer/testnet" rel="noopener">Testnet explorer</a>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/stellar-sdk/13.1.0/stellar-sdk.min.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
